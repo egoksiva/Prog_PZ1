@@ -1,8 +1,16 @@
 #include "../include/DynamicArray.h"
-#include <algorithm>
 #include <iostream>
 
-DynamicArray::DynamicArray(std::size_t size) : data_(new int[size]()), size_(size) {}
+DynamicArray::DynamicArray(std::size_t size) : data_(new int[size]{}), size_(size) {
+}
+
+DynamicArray::DynamicArray(const DynamicArray& other)
+    : DynamicArray(other.size_) {
+    for (std::size_t i = 0; i < size_; ++i) {
+        data_[i] = other.data_[i];
+    }
+}
+
 DynamicArray::~DynamicArray() {
     delete[] data_;
 }
@@ -46,17 +54,14 @@ bool DynamicArray::get(int index, int& value) const {
     return true;
 }
 
-DynamicArray::DynamicArray(const DynamicArray& other)
-    : data_(new int[other.size_]), size_(other.size_) {
-    std::copy(other.data_, other.data_ + other.size_, data_);
-}
-
 bool DynamicArray::push_back(int value) {
     if (!valueInRange(value)) {
         return false;
     }
     int* newData = new int[size_ + 1];
-    std::copy(data_, data_ + size_, newData);
+    for (std::size_t i = 0; i < size_; ++i) {
+        newData[i] = data_[i];
+    }
     newData[size_] = value;
     delete[] data_;
     data_ = newData;
@@ -65,15 +70,13 @@ bool DynamicArray::push_back(int value) {
 }
 
 void DynamicArray::add(const DynamicArray& other) {
-    const std::size_t common = std::min(size_, other.size_);
-    for (std::size_t i = 0; i < common; ++i) {
+    for (std::size_t i = 0; i < size_ && i < other.size_; ++i) {
         data_[i] += other.data_[i];
     }
 }
 
 void DynamicArray::sub(const DynamicArray& other) {
-    const std::size_t common = std::min(size_, other.size_);
-    for (std::size_t i = 0; i < common; ++i) {
+    for (std::size_t i = 0; i < size_ && i < other.size_; ++i) {
         data_[i] -= other.data_[i];
     }
 }
