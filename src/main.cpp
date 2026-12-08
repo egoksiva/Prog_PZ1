@@ -1,5 +1,8 @@
 #include "../include/DynamicArray.h"
 #include <iostream>
+#include <cstdint>
+#include <new>
+#include <stdexcept>
 #ifdef _WIN32
 #include <windows.h>
 #endif
@@ -14,19 +17,23 @@ int main() {
     a.set(1, 100);
     std::cout << "Массив a = ";
     a.print();
+    std::cout << "Элемент с индексом 1 = " << a.get(1) << '\n';
 
-    int value = 0;
-    if (a.get(1, value)) {
-        std::cout << "Элемент с индексом 1 = " << value << '\n';
+    try {
+        a.get(-1);
+    } catch (const std::out_of_range& error) {
+        std::cout << "get(-1), std::out_of_range — " << error.what() << '\n';
     }
-    if (!a.get(-1, value)) {
-        std::cout << "Прочитать элемент с индексом -1 нельзя\n";
+    try {
+        a.set(0, 101);
+    } catch (const std::invalid_argument& error) {
+        std::cout << "set(0, 101), std::invalid_argument — " << error.what() << '\n';
     }
-    if (!a.set(2, 5)) {
-        std::cout << "Записать элемент с индексом 2 нельзя\n";
-    }
-    if (!a.set(0, 101)) {
-        std::cout << "Значение 101 выходит за границы диапазона\n";
+    try {
+        const std::size_t count = static_cast<std::size_t>(INT64_MAX / 2 / sizeof(int));
+        DynamicArray huge(count);
+    } catch (const std::bad_alloc& error) {
+        std::cout << "Выделение памяти, std::bad_alloc — " << error.what() << '\n';
     }
 
     DynamicArray copy(a);
@@ -37,9 +44,6 @@ int main() {
     copy.print();
 
     a.push_back(30);
-    if (!a.push_back(-101)) {
-        std::cout << "Добавить -101 нельзя\n";
-    }
     std::cout << "После добавления 30 размер = " << a.size() << ", a = ";
     a.print();
 

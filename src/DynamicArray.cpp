@@ -1,5 +1,6 @@
 #include "../include/DynamicArray.h"
 #include <iostream>
+#include <stdexcept>
 
 DynamicArray::DynamicArray(std::size_t size) : data_(new int[size]{}), size_(size) {
 }
@@ -30,34 +31,31 @@ void DynamicArray::print() const {
     std::cout << "]\n";
 }
 
-bool DynamicArray::indexInRange(int index) const {
-    return index >= 0 && static_cast<std::size_t>(index) < size_;
-}
-
-bool DynamicArray::valueInRange(int value) {
-    return value >= MIN_VALUE && value <= MAX_VALUE;
-}
-
-bool DynamicArray::set(int index, int value) {
-    if (!indexInRange(index) || !valueInRange(value)) {
-        return false;
+void DynamicArray::checkIndex(int index) const {
+    if (index < 0 || static_cast<std::size_t>(index) >= size_) {
+        throw std::out_of_range("Индекс за границами массива");
     }
+}
+
+void DynamicArray::checkValue(int value) {
+    if (value < MIN_VALUE || value > MAX_VALUE) {
+        throw std::invalid_argument("Допустимы значения от -100 до 100");
+    }
+}
+
+void DynamicArray::set(int index, int value) {
+    checkIndex(index);
+    checkValue(value);
     data_[index] = value;
-    return true;
 }
 
-bool DynamicArray::get(int index, int& value) const {
-    if (!indexInRange(index)) {
-        return false;
-    }
-    value = data_[index];
-    return true;
+int DynamicArray::get(int index) const {
+    checkIndex(index);
+    return data_[index];
 }
 
-bool DynamicArray::push_back(int value) {
-    if (!valueInRange(value)) {
-        return false;
-    }
+void DynamicArray::push_back(int value) {
+    checkValue(value);
     int* newData = new int[size_ + 1];
     for (std::size_t i = 0; i < size_; ++i) {
         newData[i] = data_[i];
@@ -66,7 +64,6 @@ bool DynamicArray::push_back(int value) {
     delete[] data_;
     data_ = newData;
     ++size_;
-    return true;
 }
 
 void DynamicArray::add(const DynamicArray& other) {
