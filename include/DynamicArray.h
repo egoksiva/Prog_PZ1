@@ -12,9 +12,9 @@ public:
 
     std::size_t size() const;
     void print() const;
-    bool set(int index, int value);
-    bool get(int index, int& value) const;
-    bool push_back(int value);
+    void set(int index, int value);
+    int get(int index) const;
+    void push_back(int value);
     void add(const DynamicArray& other);
     void sub(const DynamicArray& other);
 
@@ -24,8 +24,8 @@ private:
     static constexpr int MIN_VALUE = -100;
     static constexpr int MAX_VALUE = 100;
 
-    bool indexInRange(int index) const;
-    static bool valueInRange(int value);
+    void checkIndex(int index) const;
+    static void checkValue(int value);
 };
 
 #endif
